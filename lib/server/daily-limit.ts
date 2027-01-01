@@ -18,8 +18,8 @@ import type { GuardRejection } from './guards';
  * spending, so "unknown" has to mean "no".
  */
 
-const DEFAULT_PER_DAY = 50;
-const DEFAULT_PER_CLIENT = 5;
+const DEFAULT_PER_DAY = 10;
+const DEFAULT_PER_CLIENT = 1;
 const STORE_TIMEOUT_MS = 3_000;
 
 /** Longer than a day so a count never expires while it is still in use. */
@@ -129,7 +129,7 @@ export async function claimDailyStory(
     return refuse(429, 'The storyteller has told all of its stories for today. Come back tomorrow.', 3600);
   }
   if (verdict === 'client') {
-    return refuse(429, 'You have had all of your stories for today. Come back tomorrow for more.', 3600);
+    return refuse(429, 'You have reached your limit for today. Come back tomorrow for another story.', 3600);
   }
   return refuse(503, 'The storyteller cannot start a story right now. Try again in a few minutes.', 60);
 }

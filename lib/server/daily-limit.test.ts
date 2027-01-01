@@ -36,7 +36,7 @@ describe('claimDailyStory', () => {
     expect(fetchMock).toHaveBeenCalledTimes(1);
     const command = sentCommand(fetchMock);
     expect(command.slice(0, 4)).toEqual(['EVAL', CLAIM_SCRIPT, '2', 'tell-tales:local:2027-01-01:all']);
-    expect(command.slice(5)).toEqual(['50', '5', '172800']);
+    expect(command.slice(5)).toEqual(['10', '1', '172800']);
   });
 
   it('never sends the visitor address to the store', async () => {
@@ -60,7 +60,7 @@ describe('claimDailyStory', () => {
     const fetchMock = answer({ result: 'day' });
     const env = { ...STORE, STORY_DAILY_LIMIT: '0', STORY_DAILY_LIMIT_PER_CLIENT: 'lots' };
     await claimDailyStory('ip:1', { env, now: NOON });
-    expect(sentCommand(fetchMock).slice(5, 7)).toEqual(['0', '5']);
+    expect(sentCommand(fetchMock).slice(5, 7)).toEqual(['0', '1']);
   });
 
   it('keeps preview deployments out of the real count', async () => {
@@ -71,7 +71,7 @@ describe('claimDailyStory', () => {
 
   it.each([
     ['day', /all of its stories/],
-    ['client', /all of your stories/],
+    ['client', /your limit for today/],
   ])('refuses with a clear message when the %s limit is reached', async (result, message) => {
     answer({ result });
     const claim = await claimDailyStory('ip:1', { env: STORE, now: NOON });

@@ -155,7 +155,7 @@ Tunable via env: `STORY_RATE_LIMIT`, `STORY_RATE_WINDOW_MS`, `STORY_MAX_CONCURRE
 ### The shared daily limit
 
 [lib/server/daily-limit.ts](lib/server/daily-limit.ts) keeps one count of stories per day that every
-server instance shares: **50 stories a day for everyone together, 5 for any one visitor**. It starts
+server instance shares: **10 stories a day for everyone together, 1 for any one visitor**. It starts
 over at midnight New York time. A story counts when it starts, even if it fails or is stopped.
 
 It needs a Redis store, and is **off until one is connected**:
