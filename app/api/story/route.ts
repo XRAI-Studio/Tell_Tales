@@ -7,6 +7,7 @@ import { encodeEvent, type StoryEvent } from '@/lib/story/events';
 import { mockStory, mockFactIssues } from '@/lib/story/mock';
 import { assertCleanFinish, TruncatedGenerationError, type FinishReasonLike } from '@/lib/story/finish';
 import { acquireSlot, clientKey, readJsonCapped, PayloadTooLargeError } from '@/lib/server/guards';
+import { claimDailyStory } from '@/lib/server/daily-limit';
 import { auth } from '@clerk/nextjs/server';
 import { requireAuth } from '@/lib/auth-mode';
 
@@ -256,7 +257,8 @@ export async function POST(req: Request) {
 
   // Keyed on the verified user id, so the limit cannot be reset by rotating a
   // request header. Claimed before parsing so malformed floods stay cheap.
-  const slot = acquireSlot(clientKey(req, userId));
+  const client = clientKey(req, userId);
+  const slot = acquireSlot(client);
   if (!slot.ok) {
     return reject(slot.rejection.status, slot.rejection.message, slot.rejection.retryAfterSeconds);
   }
@@ -278,6 +280,16 @@ export async function POST(req: Request) {
       return reject(413, 'That story configuration is too large.');
     }
     return reject(400, 'Malformed request body');
+  }
+
+  // The shared daily count, last before any model call: a request refused above
+  // costs nothing and should not use up a story. Mock mode spends no money.
+  if (!isMockMode()) {
+    const claim = await claimDailyStory(client);
+    if (!claim.ok) {
+      slot.release();
+      return reject(claim.rejection.status, claim.rejection.message, claim.rejection.retryAfterSeconds);
+    }
   }
 
   // Fires when the client disconnects, so generation stops with them.
@@ -316,9 +328,12 @@ export async function POST(req: Request) {
           const raw = error instanceof Error ? error.message : 'Story generation failed';
           // The gateway's own rate-limit copy talks about credits and tiers,
           // which means nothing to someone who just wanted a story.
-          const message = /rate.?limit|429/i.test(raw)
-            ? 'The storyteller needs a moment — this model limits how often it can be asked. Try again in a minute.'
-            : raw;
+          // Its budget error also names the owner's spend and dashboard.
+          const message = /budget exceeded|quota_for_entity_exceeded/i.test(raw)
+            ? 'The storyteller has told all the stories it can afford for now. Come back later.'
+            : /rate.?limit|429/i.test(raw)
+              ? 'The storyteller needs a moment — this model limits how often it can be asked. Try again in a minute.'
+              : raw;
           emit({ type: 'error', message });
         }
       } finally {

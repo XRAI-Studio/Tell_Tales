@@ -12,11 +12,12 @@ export const metadata: Metadata = {
  * wants to know where their words go.
  *
  * Every claim here is checkable against the code: there is no analytics
- * package in package.json, no database or filesystem write anywhere in app/ or
- * lib/, and the only persistence is localStorage in lib/state/story-history.ts.
+ * package in package.json, stories are persisted only to localStorage in
+ * lib/state/story-history.ts, and the only thing kept on a server is the daily
+ * story count in lib/server/daily-limit.ts.
  * If any of that changes, this page has to change with it.
  */
-const LAST_UPDATED = '21 October 2026';
+const LAST_UPDATED = '1 January 2027';
 
 const CONTACT_EMAIL = 'scottmacscott@gmail.com';
 
@@ -57,10 +58,12 @@ export default function PrivacyPage() {
           which means the content of that draft reaches a provider that searches the web.
         </p>
         <p>
-          <Term>Your IP address</Term> is held briefly in memory to
-          enforce rate limits, so one visitor cannot exhaust the service for everyone. It is kept
-          only for the length of the rate-limit window, is never written to disk, and is not linked
-          to your account or your stories.
+          <Term>Your IP address</Term> is used to enforce limits, so one
+          visitor cannot exhaust the service for everyone. It is held briefly in memory to slow
+          down rapid requests. To count stories per day, a scrambled code made from it (or from your
+          account id, if you sign in) is kept with a number: how many stories were started that day.
+          The code changes every day, the address itself is not stored with it, and both are deleted
+          within two days. The count is not linked to what your stories say.
         </p>
       </LegalSection>
 
@@ -70,10 +73,10 @@ export default function PrivacyPage() {
           scripts of that kind anywhere in this application. Nobody is measuring what you click.
         </p>
         <p>
-          Your stories are <Term>not stored on any server</Term>. There
-          is no database. Generated stories are streamed to your browser and saved only in that
-          browser&rsquo;s local storage, on your own device. Clearing your browser data deletes them
-          permanently, and no copy exists anywhere else.
+          Your stories are <Term>not stored on any server</Term>. Generated
+          stories are streamed to your browser and saved only in that browser&rsquo;s local storage,
+          on your own device. Clearing your browser data deletes them permanently, and no copy
+          exists anywhere else.
         </p>
       </LegalSection>
 
@@ -117,6 +120,19 @@ export default function PrivacyPage() {
               rel="noreferrer noopener"
             >
               Vercel&rsquo;s privacy policy
+            </a>
+            .
+          </li>
+          <li>
+            <Term>Upstash</Term> — holds the daily story counts described
+            above. It receives the scrambled code, never your address or your stories.{' '}
+            <a
+              href="https://upstash.com/trust/privacy"
+              className="text-legend underline decoration-edge underline-offset-4 transition hover:text-lamp-amber"
+              target="_blank"
+              rel="noreferrer noopener"
+            >
+              Upstash&rsquo;s privacy policy
             </a>
             .
           </li>

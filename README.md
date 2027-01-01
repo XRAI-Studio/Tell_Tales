@@ -143,14 +143,34 @@ dollars and then stops, whereas paid credit removes that ceiling.
 
 What is **not** solved, and would matter in production:
 
-- The rate limiter holds state per process. Across several serverless instances the effective limit
-  is roughly (limit × instances). It raises the cost of abuse; it is not a hard ceiling. Durable
-  counters (Redis, or a KV store from the Vercel Marketplace) are the real fix.
+- The request-rate and concurrency guards hold state per process, so across several serverless
+  instances their effective limit is roughly (limit × instances). They slow bursts. The ceiling on
+  spending is the shared daily count below.
 - Client identity for signed-out callers comes from `x-forwarded-for`, which is spoofable. That is
   why these are rate limits and not authorization.
 
 Tunable via env: `STORY_RATE_LIMIT`, `STORY_RATE_WINDOW_MS`, `STORY_MAX_CONCURRENT`,
 `STORY_MAX_CONCURRENT_GLOBAL`, `STORY_MAX_BODY_BYTES`.
+
+### The shared daily limit
+
+[lib/server/daily-limit.ts](lib/server/daily-limit.ts) keeps one count of stories per day that every
+server instance shares: **10 stories a day for everyone together, 1 for any one visitor**. It starts
+over at midnight New York time. A story counts when it starts, even if it fails or is stopped.
+
+It needs a Redis store, and is **off until one is connected**:
+
+1. In the Vercel project, open Storage, create an Upstash for Redis database, and connect it to this
+   project. That adds `KV_REST_API_URL` and `KV_REST_API_TOKEN` (`UPSTASH_REDIS_REST_URL` and
+   `UPSTASH_REDIS_REST_TOKEN` work too).
+2. Redeploy, so the running app picks them up.
+
+Change the limits with `STORY_DAILY_LIMIT` and `STORY_DAILY_LIMIT_PER_CLIENT`. Setting
+`STORY_DAILY_LIMIT=0` closes the storyteller. If the store is connected but cannot be reached, stories
+are refused rather than paid for uncounted.
+
+The count caps stories, not dollars. For a cap in dollars as well, give this app's AI Gateway key a
+budget in Vercel (AI Gateway, API Keys, Edit). The gateway then refuses requests once it is spent.
 
 ## Notes
 
