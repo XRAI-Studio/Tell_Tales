@@ -8,10 +8,9 @@
  *
  * LIMITATION, deliberately not hidden: this state is per-process. On a
  * serverless platform that runs several instances, each holds its own counters,
- * so the effective limit is (limit x instances). It raises the cost of abuse
- * substantially but is not a hard ceiling. A public deployment handling real
- * traffic wants durable counters (Redis/KV) and actual authentication; see the
- * README. Treat this as a floor, not a solution.
+ * so the effective limit is (limit x instances). It slows bursts but is not a
+ * hard ceiling. The ceiling is the shared daily count in daily-limit.ts, which
+ * works once a store is connected; see the README.
  */
 
 const WINDOW_MS = numberFromEnv('STORY_RATE_WINDOW_MS', 60_000);
