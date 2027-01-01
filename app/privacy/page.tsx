@@ -19,7 +19,7 @@ export const metadata: Metadata = {
  */
 const LAST_UPDATED = '1 January 2027';
 
-const CONTACT_EMAIL = 'scottmacscott@gmail.com';
+const CONTACT_EMAIL = 'build@xrai.studio';
 
 export default function PrivacyPage() {
   return (
