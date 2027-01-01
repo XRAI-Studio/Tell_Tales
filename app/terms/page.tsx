@@ -16,9 +16,9 @@ export const metadata: Metadata = {
  * with a visible notice rather than discarded, so the text cannot promise
  * that non-fiction output is correct.
  */
-const LAST_UPDATED = '21 October 2026';
+const LAST_UPDATED = '1 January 2027';
 
-const CONTACT_EMAIL = 'scottmacscott@gmail.com';
+const CONTACT_EMAIL = 'build@xrai.studio';
 
 export default function TermsPage() {
   return (
