@@ -13,3 +13,6 @@ console.log({ same, rest });
 const want = JSON.stringify([[200, 429], [...Array(9).fill(200), 429]]);
 if (JSON.stringify([same, rest]) !== want) throw new Error('the real counter did not hold');
 console.log('REAL COUNTER OK');
+
+// Control: this line is reached only after the counter held. Failing here proves the check really runs.
+process.exit(1);
